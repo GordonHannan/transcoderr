@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}transcoderr{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    :root { --bg:#0f1115; --fg:#e6e6e6; --muted:#9aa0a6; --accent:#4f8cff; --card:#191b21; --border:#2a2d36; --ok:#4caf50; --warn:#ff9800; --err:#f44336; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+    header { display:flex; align-items:center; padding: 12px 20px; border-bottom:1px solid var(--border); background:#111318; }
+    header a { color:var(--fg); text-decoration:none; margin-right:20px; font-weight:600; }
+    header a.brand { color: var(--accent); font-size: 18px; }
+    main { padding: 20px; max-width: 1600px; margin: 0 auto; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:16px; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding: 8px 10px; border-bottom:1px solid var(--border); font-size:14px; vertical-align: top; }
+    th { background:#151821; color:var(--muted); font-weight:600; position: sticky; top: 0; }
+    tr:hover td { background:#171a22; }
+    .muted { color:var(--muted); font-size:12px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; background:#20242e; color:var(--muted); margin-right:4px; }
+    .pill.ok { color: var(--ok); border: 1px solid #274d2c; }
+    .pill.warn { color: var(--warn); border: 1px solid #4d3927; }
+    .pill.err { color: var(--err); border: 1px solid #4d2727; }
+    button, .btn { background:var(--accent); color:white; border:0; padding: 8px 14px; border-radius:6px; cursor:pointer; font-weight:600; }
+    button.secondary { background:#2a2d36; color:var(--fg); }
+    button.danger { background:#8b2b2b; color:white; }
+    input[type=text], input[type=number], select { background:#0d1015; color:var(--fg); border:1px solid var(--border); padding:6px 10px; border-radius:6px; }
+    label.opt { display:inline-flex; align-items:center; gap:6px; margin-right:14px; user-select:none; }
+    .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+    .grow { flex:1; }
+    .progress { height:8px; background:#20242e; border-radius:4px; overflow:hidden; width:180px; }
+    .progress > div { height:100%; background:var(--accent); transition: width .3s; }
+    a { color: var(--accent); }
+    .lib-card { display:block; padding:16px; background:var(--card); border:1px solid var(--border); border-radius:8px; text-decoration:none; color:var(--fg); }
+    .lib-card:hover { border-color: var(--accent); }
+    .lib-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+    .path { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: var(--muted); word-break: break-all; }
+    pre.log { background:#0d1015; padding:10px; border-radius:6px; font-size:11px; max-height:200px; overflow:auto; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="brand">transcoderr</a>
+    <a href="/">Libraries</a>
+    <a href="/jobs">Jobs</a>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

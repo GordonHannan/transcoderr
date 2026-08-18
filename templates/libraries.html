@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Libraries — transcoderr{% endblock %}
+{% block content %}
+  {% if error %}
+    <div class="card" style="border-color: var(--err);">
+      <strong>Plex error:</strong> {{ error }}
+    </div>
+  {% endif %}
+  <h2 style="margin-top:0;">Plex Libraries</h2>
+  <div class="lib-grid">
+    {% for lib in libraries %}
+      <a class="lib-card" href="/library/{{ lib.key }}">
+        <div style="font-weight:700; font-size:16px;">{{ lib.title }}</div>
+        <div class="muted">{{ lib.type }} · {{ lib.count }} items</div>
+      </a>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Library — transcoderr{% endblock %}
+{% block content %}
+  <form method="get" class="toolbar">
+    <a href="/" class="btn secondary">← Libraries</a>
+    <input type="text" name="q" value="{{ q }}" placeholder="Search title" class="grow">
+    <select name="filter" onchange="this.form.submit()">
+      <option value="all" {% if filter=='all' %}selected{% endif %}>All items</option>
+      <option value="missing_stereo" {% if filter=='missing_stereo' %}selected{% endif %}>Missing stereo track (audited only)</option>
+      <option value="not_h265" {% if filter=='not_h265' %}selected{% endif %}>Not H.265</option>
+      <option value="unaudited" {% if filter=='unaudited' %}selected{% endif %}>Never audited</option>
+    </select>
+    <button type="submit" class="secondary">Apply</button>
+    <button type="button" class="secondary"
+            hx-post="/api/scan/{{ key }}" hx-swap="none"
+            hx-indicator="#scanning"
+            hx-confirm="Run ffprobe on every item in this library? Can take a while.">
+      Scan / audit all
+    </button>
+    <span id="scanning" class="htmx-indicator muted">scanning…</span>
+  </form>
+
+  <form method="post" action="/api/jobs">
+    <div class="card">
+      <div class="toolbar">
+        <label class="opt"><input type="checkbox" name="add_stereo" checked> Add stereo track</label>
+        <label class="opt"><input type="checkbox" name="add_2_1"> Add 2.1 track</label>
+        <label class="opt"><input type="checkbox" name="reencode_h265" id="reencode"> Re-encode video to H.265 (Arc VAAPI)</label>
+        <label class="opt">QP <input type="number" name="qp" value="22" min="18" max="30" style="width:70px;"></label>
+        <div class="grow"></div>
+        <button type="submit">Queue selected → transcode</button>
+      </div>
+      <div class="muted">Original file is renamed to <code>&lt;name&gt;.bak.&lt;ts&gt;</code> and swept after 3 days.</div>
+    </div>
+
+    <div class="card" style="padding:0;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;"><input type="checkbox" onclick="document.querySelectorAll('input[name=path]').forEach(cb=>cb.checked=this.checked)"></th>
+            <th>Title</th>
+            <th>Audio tracks</th>
+            <th>Video</th>
+            <th>Size</th>
+            <th>Path</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for it in items %}
+          {% set a = it.audit %}
+          <tr>
+            <td><input type="checkbox" name="path" value="{{ it.path }}"></td>
+            <td>
+              <div>{{ it.title }}{% if it.year %} <span class="muted">({{ it.year }})</span>{% endif %}</div>
+              <input type="hidden" name="title" value="{{ it.title }}">
+            </td>
+            <td>
+              {% if a %}
+                {% for t in a.audio %}
+                  <span class="pill {% if t.channels==2 %}ok{% endif %}">
+                    {{ t.codec }}·{{ t.channels }}ch{% if t.language %}·{{ t.language }}{% endif %}
+                  </span>
+                {% endfor %}
+                {% if not a.has_stereo %}<span class="pill warn">no stereo</span>{% endif %}
+              {% else %}
+                <span class="pill">unaudited</span>
+              {% endif %}
+            </td>
+            <td>{{ it.video_codec or '' }} {{ it.video_height or '' }}</td>
+            <td>{{ (it.size / 1073741824) | round(2) }} GB</td>
+            <td><span class="path">{{ it.path }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+{% endblock %}

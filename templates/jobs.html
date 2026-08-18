@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Jobs — transcoderr{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <h2 style="margin:0;">Jobs</h2>
+    <div class="grow"></div>
+    <span class="muted">Auto-refreshes via SSE</span>
+  </div>
+  <div class="card" style="padding:0;">
+    <table id="job-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Title</th><th>Status</th><th>Progress</th><th>Stage</th><th>Options</th><th>Started</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="job-rows"></tbody>
+    </table>
+  </div>
+
+  <template id="row-tpl">
+    <tr>
+      <td class="c-id"></td>
+      <td><div class="c-title"></div><div class="path c-path"></div></td>
+      <td><span class="c-status pill"></span><div class="muted c-error"></div></td>
+      <td><div class="progress"><div class="c-bar" style="width:0%"></div></div><div class="muted c-pct"></div></td>
+      <td class="c-stage muted"></td>
+      <td class="c-opts muted"></td>
+      <td class="c-started muted"></td>
+      <td class="c-actions"></td>
+    </tr>
+  </template>
+
+  <script>
+    const tbody = document.getElementById("job-rows");
+    const tpl = document.getElementById("row-tpl");
+    const statusClass = { queued: "", running: "warn", completed: "ok", failed: "err", cancelled: "err" };
+
+    function fmtOpts(o) {
+      const bits = [];
+      if (o.add_stereo) bits.push("stereo");
+      if (o.add_2_1) bits.push("2.1");
+      if (o.reencode_h265) bits.push("H.265 qp" + o.qp);
+      return bits.join(", ") || "copy";
+    }
+    function fmtTs(ts) { return ts ? new Date(ts * 1000).toLocaleTimeString() : ""; }
+
+    function render(jobs) {
+      tbody.innerHTML = "";
+      for (const j of jobs) {
+        const row = tpl.content.cloneNode(true);
+        row.querySelector(".c-id").textContent = "#" + j.id;
+        row.querySelector(".c-title").textContent = j.display_title;
+        row.querySelector(".c-path").textContent = j.source_path;
+        const st = row.querySelector(".c-status");
+        st.textContent = j.status;
+        st.className = "c-status pill " + (statusClass[j.status] || "");
+        row.querySelector(".c-error").textContent = j.error || "";
+        row.querySelector(".c-bar").style.width = (j.progress || 0) + "%";
+        row.querySelector(".c-pct").textContent = (j.progress || 0).toFixed(1) + "%";
+        row.querySelector(".c-stage").textContent = j.stage || "";
+        try { row.querySelector(".c-opts").textContent = fmtOpts(JSON.parse(j.options_json)); } catch(e){}
+        row.querySelector(".c-started").textContent = fmtTs(j.started_at);
+        if (j.status === "running") {
+          const b = document.createElement("button");
+          b.className = "danger"; b.textContent = "Cancel";
+          b.onclick = () => fetch(`/api/jobs/${j.id}/cancel`, {method:"POST"});
+          row.querySelector(".c-actions").appendChild(b);
+        }
+        tbody.appendChild(row);
+      }
+    }
+
+    fetch("/api/jobs").then(r=>r.json()).then(render);
+    const es = new EventSource("/api/jobs/stream");
+    es.onmessage = (e) => { try { render(JSON.parse(e.data)); } catch(err){} };
+  </script>
+{% endblock %}

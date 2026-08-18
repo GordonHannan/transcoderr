@@ -1,0 +1,33 @@
+# Example standalone docker-compose for transcoderr.
+# Adjust PLEX_URL, PLEX_TOKEN, VAAPI_DEVICE, media volume mounts, and port to match your setup.
+#
+# The container must see media files at the SAME paths the Plex API returns for them,
+# so mirror your Plex container's volume mappings (source path -> target path) verbatim.
+
+services:
+  transcoderr:
+    build: .
+    image: transcoderr:local
+    container_name: transcoderr
+    environment:
+      - TZ=America/New_York
+      - PLEX_URL=http://host.docker.internal:32400   # or http://<plex-lan-ip>:32400
+      - PLEX_TOKEN=${PLEX_TOKEN}                     # X-Plex-Token from your Plex account
+      - VAAPI_DEVICE=/dev/dri/renderD128             # renderDN of your target GPU
+      - BACKUP_TTL_DAYS=3                            # how long *.bak.* files live before cleanup
+      - MEDIA_ROOTS=/media                           # colon-separated roots swept for old backups
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "44"    # video
+      - "993"   # render - check `getent group render` on your host
+    volumes:
+      - ./data:/data
+      # === EXAMPLE ONLY — replace with your Plex-identical bind mounts ===
+      - /path/to/movies:/media/movies
+      - /path/to/tv:/media/tv
+    ports:
+      - "8390:8000"
+    restart: unless-stopped
